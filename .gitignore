@@ -45,3 +45,13 @@ $RECYCLE.BIN/
 Network Trash Folder
 Temporary Items
 .apdisk
+
+# =========================
+# Node / Vite
+# =========================
+node_modules/
+dist/
+.vite/
+*.local
+npm-debug.log*
+artifacts/

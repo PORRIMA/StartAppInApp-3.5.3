@@ -1,0 +1,27 @@
+{
+  "name": "pdf-cover-editor",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Редактор обложек PDF-файлов: текст, изображения, фигуры, фон, экспорт в PNG/JPG/PDF",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test:smoke": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "@fontsource/bebas-neue": "^5.1.0",
+    "@fontsource/caveat": "^5.1.0",
+    "@fontsource/inter": "^5.1.0",
+    "@fontsource/oswald": "^5.1.0",
+    "@fontsource/playfair-display": "^5.1.0",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^4.10.38"
+  },
+  "devDependencies": {
+    "@sparticuz/chromium": "^158.0.1",
+    "puppeteer-core": "^26.3.0",
+    "vite": "^6.3.5"
+  }
+}

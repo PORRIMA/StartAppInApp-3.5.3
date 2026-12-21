@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Редактор обложек PDF</title>
+</head>
+<body>
+  <div id="app">
+    <!-- ===== Верхняя панель ===== -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-logo">◪</span>
+        <span class="brand-title">Редактор обложек <b>PDF</b></span>
+      </div>
+
+      <div class="topbar-group">
+        <button class="btn" id="btn-open-pdf" title="Открыть PDF-файл">📂 Открыть PDF</button>
+        <button class="btn" id="btn-new-cover" title="Создать пустую обложку">✚ Новая обложка</button>
+        <span class="sep"></span>
+        <button class="btn" id="btn-undo" title="Отменить (Ctrl+Z)" disabled>↶ Отменить</button>
+        <button class="btn" id="btn-redo" title="Вернуть (Ctrl+Shift+Z)" disabled>↷ Вернуть</button>
+        <span class="sep"></span>
+        <button class="btn" id="btn-save-project" title="Сохранить проект (Ctrl+S)">💾 Проект</button>
+        <button class="btn" id="btn-open-project" title="Загрузить проект">📂 Загрузить</button>
+        <span class="sep"></span>
+        <button class="btn" id="btn-export-png" title="Экспортировать обложку в PNG">PNG</button>
+        <button class="btn" id="btn-export-jpg" title="Экспортировать обложку в JPG">JPG</button>
+        <button class="btn btn-primary" id="btn-export-pdf" title="Скачать PDF с новой обложкой (первая страница заменяется)">⬇ Экспорт PDF</button>
+      </div>
+    </header>
+
+    <!-- ===== Рабочая область ===== -->
+    <main class="workspace">
+      <!-- Левая панель: инструменты + слои -->
+      <aside class="left">
+        <section class="panel">
+          <h3 class="panel-title">Инструменты</h3>
+          <div class="tools" id="tools">
+            <button class="tool active" data-tool="select" title="Выбор и перемещение (V)">
+              <span class="tool-icon">➤</span><span class="tool-name">Выбор</span><kbd>V</kbd>
+            </button>
+            <button class="tool" data-tool="text" title="Добавить текст (T)">
+              <span class="tool-icon">T</span><span class="tool-name">Текст</span><kbd>T</kbd>
+            </button>
+            <button class="tool" data-tool="image" title="Вставить изображение (I)">
+              <span class="tool-icon">🖼</span><span class="tool-name">Изображение</span><kbd>I</kbd>
+            </button>
+            <button class="tool" data-tool="rect" title="Прямоугольник (R) — нарисуйте на холсте">
+              <span class="tool-icon">▭</span><span class="tool-name">Прямоугольник</span><kbd>R</kbd>
+            </button>
+            <button class="tool" data-tool="ellipse" title="Эллипс (O) — нарисуйте на холсте">
+              <span class="tool-icon">◯</span><span class="tool-name">Эллипс</span><kbd>O</kbd>
+            </button>
+          </div>
+        </section>
+
+        <section class="panel panel-layers">
+          <h3 class="panel-title">Слои <span class="muted" id="layers-count"></span></h3>
+          <div id="layers-list" class="layers-list">
+            <div class="layers-empty">Пока пусто.<br />Добавьте текст или изображение.</div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Центр: холст -->
+      <section class="stage" id="stage">
+        <div class="empty-state" id="empty-state">
+          <div class="empty-card">
+            <div class="empty-icon">📄</div>
+            <h2>Откройте PDF или создайте обложку</h2>
+            <p>Перетащите PDF-файл сюда либо выберите вручную.<br />
+               Первую страницу можно редактировать как холст.</p>
+            <div class="empty-actions">
+              <button class="btn btn-primary" id="empty-open-pdf">📂 Открыть PDF</button>
+              <button class="btn" id="empty-new-cover">✚ Новая обложка</button>
+            </div>
+            <p class="empty-hint">Поддерживаются также изображения: перетащите PNG/JPG на холст</p>
+          </div>
+        </div>
+        <div class="canvas-wrap" id="canvas-wrap">
+          <canvas id="canvas"></canvas>
+        </div>
+      </section>
+
+      <!-- Правая панель: свойства + фон -->
+      <aside class="right">
+        <section class="panel" id="props-panel">
+          <h3 class="panel-title">Свойства</h3>
+          <div id="props-body">
+            <div class="hint-card">
+              Ничего не выбрано.<br />
+              Выберите элемент на холсте, чтобы настроить его.
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="bg-panel">
+          <h3 class="panel-title">Фон обложки</h3>
+          <div id="bg-body"></div>
+        </section>
+
+        <section class="panel" id="tips-panel">
+          <h3 class="panel-title">Подсказки</h3>
+          <ul class="tips">
+            <li><b>Пробел-клик</b> не нужен: просто тащите элемент мышью</li>
+            <li><b>Shift</b> при вращении — шаг 15°, при масштабировании картинки — сохранение пропорций</li>
+            <li><b>Del</b> — удалить, <b>Ctrl+D</b> — дублировать</li>
+            <li><b>Стрелки</b> — сдвиг на 1 px, со Shift — на 10 px</li>
+            <li><b>Ctrl+Z / Ctrl+Shift+Z</b> — отмена / возврат</li>
+            <li><b>Двойной клик</b> по тексту — правка содержимого</li>
+          </ul>
+        </section>
+      </aside>
+    </main>
+
+    <!-- ===== Статус-бар ===== -->
+    <footer class="statusbar">
+      <span id="status-doc">Документ не открыт</span>
+      <span class="status-sep"></span>
+      <span id="status-zoom">—</span>
+      <span class="status-sep"></span>
+      <span id="status-sel">Ничего не выбрано</span>
+      <span class="status-spacer"></span>
+      <span id="status-hint" class="muted">Инструмент: Выбор</span>
+    </footer>
+  </div>
+
+  <!-- Скрытые поля ввода файлов -->
+  <input type="file" id="pdf-input" accept="application/pdf,.pdf" hidden />
+  <input type="file" id="img-input" accept="image/*" hidden />
+  <input type="file" id="project-input" accept=".json,application/json" hidden />
+
+  <!-- Модальное окно: новая обложка -->
+  <div class="modal-backdrop hidden" id="modal-new">
+    <div class="modal">
+      <h3>Новая обложка</h3>
+      <p class="muted">Выберите размер — или укажите свой в пикселях/пунктах.</p>
+      <div class="preset-grid" id="preset-grid"></div>
+      <div class="custom-size">
+        <label>Ширина <input type="number" id="new-w" min="50" max="12000" value="1600" /> </label>
+        <label>Высота <input type="number" id="new-h" min="50" max="12000" value="2560" /></label>
+        <span class="muted">pt</span>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" id="new-cancel">Отмена</button>
+        <button class="btn btn-primary" id="new-create">Создать</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Тост -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
